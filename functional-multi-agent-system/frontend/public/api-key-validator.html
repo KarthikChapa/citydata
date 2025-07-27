@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Google Maps API Key Validator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+        
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover { background: #0056b3; }
+        button:disabled { background: #6c757d; cursor: not-allowed; }
+        
+        .api-key-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        .test-results {
+            margin-top: 20px;
+        }
+        
+        .permission-check {
+            margin: 10px 0;
+            padding: 10px;
+            border-left: 4px solid #007bff;
+            background: #f8f9fa;
+        }
+        
+        .map-container {
+            height: 300px;
+            width: 100%;
+            border: 2px solid #007bff;
+            margin: 10px 0;
+        }
+        
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 Google Maps API Key Validator</h1>
+        
+        <div class="api-key-info">
+            <strong>Current API Key:</strong><br>
+            <span id="api-key-display">Loading...</span>
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 API Validation Tests</h3>
+            <button onclick="runAllTests()">Run All Tests</button>
+            <button onclick="validateApiKey()">Test API Key</button>
+            <button onclick="testMapLoading()">Test Map Loading</button>
+            <button onclick="testGeocoding()">Test Geocoding</button>
+            <button onclick="testDirections()">Test Directions</button>
+            <button onclick="checkQuotas()">Check Quotas</button>
+        </div>
+        
+        <div id="test-results" class="test-results">
+            <div id="status" class="status info">Ready to test API key...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📍 Map Test</h3>
+            <div id="map" class="map-container"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 API Key Configuration Help</h3>
+            <div class="permission-check">
+                <strong>Required APIs to Enable:</strong>
+                <ul>
+                    <li>Maps JavaScript API</li>
+                    <li>Geocoding API</li>
+                    <li>Directions API (optional)</li>
+                    <li>Places API (optional)</li>
+                </ul>
+            </div>
+            
+            <div class="permission-check">
+                <strong>Common Issues:</strong>
+                <ul>
+                    <li>❌ API key not enabled for required services</li>
+                    <li>❌ Domain restrictions blocking localhost</li>
+                    <li>❌ IP restrictions blocking your location</li>
+                    <li>❌ Billing not enabled (for paid APIs)</li>
+                    <li>❌ Daily quota exceeded</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Detailed Results</h3>
+            <pre id="detailed-log">Test results will appear here...</pre>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = 'AIzaSyC-VQzmR1aLxXJsFYtYKZN6yyGr_hIxRic';
+        let map;
+        let testResults = {};
+        
+        // Display the API key
+        document.getElementById('api-key-display').textContent = API_KEY;
+        
+        function updateStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+            log(message);
+        }
+        
+        function log(message) {
+            const logEl = document.getElementById('detailed-log');
+            const timestamp = new Date().toLocaleTimeString();
+            logEl.textContent += `[${timestamp}] ${message}\n`;
+            logEl.scrollTop = logEl.scrollHeight;
+            console.log(message);
+        }
+        
+        async function validateApiKey() {
+            updateStatus('🔍 Validating API key...', 'info');
+            
+            try {
+                // Test 1: Basic API availability
+                const response = await fetch(`https://maps.googleapis.com/maps/api/js?key=${API_KEY}&libraries=places`, {
+                    method: 'HEAD'
+                });
+                
+                if (response.ok) {
+                    testResults.keyValid = true;
+                    updateStatus('✅ API key appears valid', 'success');
+                } else {
+                    testResults.keyValid = false;
+                    updateStatus(`❌ API key validation failed: ${response.status}`, 'error');
+                }
+                
+                // Test 2: Check key format
+                if (API_KEY.length !== 39 || !API_KEY.startsWith('AIza')) {
+                    updateStatus('⚠️ API key format appears incorrect', 'warning');
+                    testResults.keyFormat = false;
+                } else {
+                    testResults.keyFormat = true;
+                    log('✅ API key format looks correct');
+                }
+                
+            } catch (error) {
+                testResults.keyValid = false;
+                updateStatus(`❌ API key validation error: ${error.message}`, 'error');
+            }
+        }
+        
+        function testMapLoading() {
+            updateStatus('🗺️ Testing map loading...', 'info');
+            
+            if (!window.google || !window.google.maps) {
+                updateStatus('❌ Google Maps API not loaded', 'error');
+                testResults.mapLoading = false;
+                return;
+            }
+            
+            try {
+                map = new google.maps.Map(document.getElementById('map'), {
+                    center: { lat: 12.9716, lng: 77.5946 },
+                    zoom: 12
+                });
+                
+                testResults.mapLoading = true;
+                updateStatus('✅ Map loaded successfully!', 'success');
+                
+                // Add a test marker
+                new google.maps.Marker({
+                    position: { lat: 12.9716, lng: 77.5946 },
+                    map: map,
+                    title: 'Bengaluru Center'
+                });
+                
+            } catch (error) {
+                testResults.mapLoading = false;
+                updateStatus(`❌ Map loading failed: ${error.message}`, 'error');
+            }
+        }
+        
+        function testGeocoding() {
+            updateStatus('📍 Testing Geocoding API...', 'info');
+            
+            if (!window.google || !window.google.maps) {
+                updateStatus('❌ Google Maps API not loaded', 'error');
+                return;
+            }
+            
+            const geocoder = new google.maps.Geocoder();
+            
+            geocoder.geocode({ address: 'Koramangala, Bengaluru, Karnataka, India' }, (results, status) => {
+                if (status === 'OK') {
+                    testResults.geocoding = true;
+                    updateStatus(`✅ Geocoding successful! Found: ${results[0].formatted_address}`, 'success');
+                    log(`Coordinates: ${results[0].geometry.location.lat()}, ${results[0].geometry.location.lng()}`);
+                    
+                    if (map) {
+                        new google.maps.Marker({
+                            position: results[0].geometry.location,
+                            map: map,
+                            title: 'Koramangala'
+                        });
+                        map.setCenter(results[0].geometry.location);
+                    }
+                    
+                } else {
+                    testResults.geocoding = false;
+                    updateStatus(`❌ Geocoding failed: ${status}`, 'error');
+                    
+                    if (status === 'REQUEST_DENIED') {
+                        log('💡 Geocoding API is not enabled for this API key');
+                    } else if (status === 'OVER_QUERY_LIMIT') {
+                        log('💡 Geocoding quota exceeded');
+                    }
+                }
+            });
+        }
+        
+        function testDirections() {
+            updateStatus('🛣️ Testing Directions API...', 'info');
+            
+            if (!window.google || !window.google.maps) {
+                updateStatus('❌ Google Maps API not loaded', 'error');
+                return;
+            }
+            
+            const directionsService = new google.maps.DirectionsService();
+            
+            directionsService.route({
+                origin: 'Koramangala, Bengaluru',
+                destination: 'Electronic City, Bengaluru',
+                travelMode: google.maps.TravelMode.DRIVING
+            }, (result, status) => {
+                if (status === 'OK') {
+                    testResults.directions = true;
+                    updateStatus('✅ Directions API working!', 'success');
+                    
+                    if (map) {
+                        const directionsRenderer = new google.maps.DirectionsRenderer();
+                        directionsRenderer.setMap(map);
+                        directionsRenderer.setDirections(result);
+                    }
+                    
+                } else {
+                    testResults.directions = false;
+                    updateStatus(`❌ Directions API failed: ${status}`, 'error');
+                    
+                    if (status === 'REQUEST_DENIED') {
+                        log('💡 Directions API is not enabled for this API key');
+                    } else if (status === 'OVER_QUERY_LIMIT') {
+                        log('💡 Directions quota exceeded');
+                    }
+                }
+            });
+        }
+        
+        async function checkQuotas() {
+            updateStatus('📊 Checking API quotas...', 'info');
+            
+            // Test multiple quick requests to check quota
+            let successCount = 0;
+            const totalTests = 5;
+            
+            for (let i = 0; i < totalTests; i++) {
+                try {
+                    await new Promise((resolve, reject) => {
+                        const geocoder = new google.maps.Geocoder();
+                        geocoder.geocode({ address: 'Bengaluru, India' }, (results, status) => {
+                            if (status === 'OK') {
+                                successCount++;
+                            } else if (status === 'OVER_QUERY_LIMIT') {
+                                log('❌ Quota limit reached');
+                            }
+                            resolve();
+                        });
+                    });
+                } catch (error) {
+                    log(`Request ${i + 1} failed: ${error.message}`);
+                }
+            }
+            
+            if (successCount === totalTests) {
+                updateStatus('✅ Quotas appear healthy', 'success');
+                testResults.quotas = true;
+            } else {
+                updateStatus(`⚠️ ${successCount}/${totalTests} requests succeeded`, 'warning');
+                testResults.quotas = false;
+            }
+        }
+        
+        async function runAllTests() {
+            updateStatus('🚀 Running comprehensive API validation...', 'info');
+            document.getElementById('detailed-log').textContent = 'Starting comprehensive tests...\n';
+            
+            await validateApiKey();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            testMapLoading();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            testGeocoding();
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            testDirections();
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            await checkQuotas();
+            
+            // Generate summary
+            generateSummary();
+        }
+        
+        function generateSummary() {
+            let summary = '\n=== TEST SUMMARY ===\n';
+            summary += `API Key Format: ${testResults.keyFormat ? '✅' : '❌'}\n`;
+            summary += `API Key Valid: ${testResults.keyValid ? '✅' : '❌'}\n`;
+            summary += `Map Loading: ${testResults.mapLoading ? '✅' : '❌'}\n`;
+            summary += `Geocoding API: ${testResults.geocoding ? '✅' : '❌'}\n`;
+            summary += `Directions API: ${testResults.directions ? '✅' : '❌'}\n`;
+            summary += `Quotas: ${testResults.quotas ? '✅' : '⚠️'}\n`;
+            
+            const passedTests = Object.values(testResults).filter(Boolean).length;
+            const totalTests = Object.keys(testResults).length;
+            
+            summary += `\nOverall: ${passedTests}/${totalTests} tests passed\n`;
+            
+            if (passedTests === totalTests) {
+                updateStatus('🎉 All tests passed! API key is fully functional', 'success');
+            } else {
+                updateStatus(`⚠️ ${totalTests - passedTests} issues found. Check Google Cloud Console.`, 'warning');
+            }
+            
+            log(summary);
+        }
+        
+        // Initialize when Google Maps loads
+        function initMap() {
+            log('🚀 Google Maps API loaded successfully');
+            testMapLoading();
+        }
+        
+        // Handle loading errors
+        window.addEventListener('error', function(e) {
+            if (e.message.includes('Google Maps')) {
+                updateStatus(`❌ Google Maps loading error: ${e.message}`, 'error');
+                log(`Detailed error: ${e.filename}:${e.lineno} - ${e.message}`);
+            }
+        });
+        
+        // Auto-start basic validation on load
+        window.addEventListener('load', function() {
+            setTimeout(validateApiKey, 1000);
+        });
+    </script>
+    
+    <!-- Google Maps API with callback -->
+    <script async defer
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC-VQzmR1aLxXJsFYtYKZN6yyGr_hIxRic&libraries=places&callback=initMap">
+    </script>
+</body>
+</html>

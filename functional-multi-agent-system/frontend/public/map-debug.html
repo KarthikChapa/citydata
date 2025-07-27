@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Google Maps API Debug</title>
+    <style>
+        #map {
+            height: 400px;
+            width: 100%;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #cce5ff; color: #004085; }
+        .debug-panel {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-width: 300px;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <h2>Google Maps API Debug Tool</h2>
+    <div id="status" class="status info">Loading...</div>
+    <div id="map"></div>
+    <div class="debug-panel">
+        <h3>Debug Info</h3>
+        <pre id="debug"></pre>
+    </div>
+
+    <script>
+        let map;
+        const debug = document.getElementById('debug');
+        const status = document.getElementById('status');
+
+        function updateStatus(message, type) {
+            status.className = `status ${type}`;
+            status.textContent = message;
+            debug.textContent += `\n${new Date().toISOString()}: ${message}`;
+        }
+
+        function initMap() {
+            try {
+                // Log API key (first 10 chars only for security)
+                const scriptTag = document.querySelector('script[src*="maps.googleapis.com"]');
+                const apiKey = scriptTag.src.match(/key=([^&]*)/)[1];
+                updateStatus(`API Key: ${apiKey.substring(0, 10)}...`, 'info');
+
+                // Create map
+                map = new google.maps.Map(document.getElementById('map'), {
+                    center: { lat: 12.9716, lng: 77.5946 },
+                    zoom: 12
+                });
+
+                updateStatus('✅ Map initialized successfully!', 'success');
+
+                // Test marker
+                const marker = new google.maps.Marker({
+                    position: { lat: 12.9716, lng: 77.5946 },
+                    map: map,
+                    title: 'Bengaluru'
+                });
+
+                // Test InfoWindow
+                const infoWindow = new google.maps.InfoWindow({
+                    content: 'Test InfoWindow in Bengaluru'
+                });
+
+                marker.addListener('click', () => {
+                    infoWindow.open(map, marker);
+                });
+
+                // Test Geocoding
+                const geocoder = new google.maps.Geocoder();
+                geocoder.geocode({ 
+                    address: 'Koramangala, Bengaluru' 
+                }, (results, status) => {
+                    updateStatus(`Geocoding test: ${status}`, status === 'OK' ? 'success' : 'error');
+                });
+
+                // Test Places service if available
+                if (google.maps.places) {
+                    updateStatus('Places API available ✅', 'success');
+                } else {
+                    updateStatus('Places API not available ⚠️', 'error');
+                }
+
+            } catch (error) {
+                updateStatus(`❌ Error: ${error.message}`, 'error');
+                console.error('Map initialization error:', error);
+            }
+        }
+
+        // Handle load errors
+        window.onerror = function(msg, url, line, col, error) {
+            updateStatus(`❌ JavaScript Error: ${msg}`, 'error');
+        };
+    </script>
+
+    <!-- Google Maps API -->
+    <script async defer
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC-VQzmR1aLxXJsFYtYKZN6yyGr_hIxRic&libraries=places,geometry&callback=initMap">
+    </script>
+</body>
+</html>

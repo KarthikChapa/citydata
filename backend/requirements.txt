@@ -1,0 +1,22 @@
+# Core web framework
+fastapi
+uvicorn
+
+# Google Cloud Libraries
+google-cloud-pubsub
+google-cloud-bigquery
+google-cloud-storage
+google-cloud-aiplatform
+google-api-python-client
+google-auth-httplib2
+google-auth-oauthlib
+
+# Google Agent Development Kit
+google-adk
+
+# Other
+googlemaps
+python-dotenv
+functions-framework
+google-generativeai
+requests

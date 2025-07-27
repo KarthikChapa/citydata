@@ -1,0 +1,33 @@
+.App {
+  text-align: center;
+}
+
+.App-header {
+  background-color: #282c34;
+  padding: 20px;
+  color: white;
+}
+
+.dashboard-container {
+  display: flex;
+  padding: 20px;
+}
+
+.agent-tabs {
+  width: 70%;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.agent-tab {
+  border: 1px solid #ccc;
+  padding: 20px;
+  margin: 10px;
+  width: 200px;
+}
+
+.communication-logs {
+  width: 30%;
+  border-left: 1px solid #ccc;
+  padding-left: 20px;
+}

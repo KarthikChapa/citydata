@@ -1,0 +1,538 @@
+.obstacle-reporting {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.reporting-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+}
+
+.reporting-header h2 {
+  margin: 0 0 10px 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.reporting-header p {
+  margin: 0;
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.form-section {
+  margin-bottom: 30px;
+  padding: 20px;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  background: #fafbfc;
+}
+
+.form-section h3 {
+  margin: 0 0 20px 0;
+  color: #2c3e50;
+  font-size: 20px;
+  font-weight: 600;
+  border-bottom: 2px solid #3498db;
+  padding-bottom: 8px;
+}
+
+/* Location Section Styles */
+.location-input-group {
+  margin-bottom: 20px;
+}
+
+.location-name-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.location-name-input {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.location-name-input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.geocode-btn {
+  padding: 12px 20px;
+  background: #3498db;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s ease;
+}
+
+.geocode-btn:hover:not(:disabled) {
+  background: #2980b9;
+}
+
+.geocode-btn:disabled {
+  background: #bdc3c7;
+  cursor: not-allowed;
+}
+
+.location-divider {
+  text-align: center;
+  margin: 15px 0;
+  color: #7f8c8d;
+  font-weight: 600;
+  position: relative;
+}
+
+.location-divider::before,
+.location-divider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 40%;
+  height: 1px;
+  background: #ddd;
+}
+
+.location-divider::before {
+  left: 0;
+}
+
+.location-divider::after {
+  right: 0;
+}
+
+.current-location-btn {
+  width: 100%;
+  padding: 12px;
+  background: #27ae60;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s ease;
+}
+
+.current-location-btn:hover:not(:disabled) {
+  background: #229954;
+}
+
+.current-location-btn:disabled {
+  background: #bdc3c7;
+  cursor: not-allowed;
+}
+
+.coordinate-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.coordinate-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.coordinate-group label {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 14px;
+}
+
+.coordinate-input {
+  padding: 10px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.coordinate-input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.error-message {
+  background: #fee;
+  color: #c0392b;
+  padding: 10px;
+  border-radius: 6px;
+  border-left: 4px solid #e74c3c;
+  margin-top: 10px;
+  font-weight: 500;
+}
+
+.location-display {
+  background: #e8f5e8;
+  color: #27ae60;
+  padding: 12px;
+  border-radius: 6px;
+  border-left: 4px solid #27ae60;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Obstacle Type Selection */
+.obstacle-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.obstacle-type-option {
+  cursor: pointer;
+}
+
+.obstacle-type-option input[type="radio"] {
+  display: none;
+}
+
+.obstacle-type-card {
+  padding: 15px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  text-align: center;
+  transition: all 0.3s ease;
+  background: white;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.obstacle-type-option input[type="radio"]:checked + .obstacle-type-card {
+  border-color: #3498db;
+  background: #ebf3fd;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+}
+
+.obstacle-type-card:hover {
+  border-color: #3498db;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.obstacle-type-label {
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 5px;
+  color: #2c3e50;
+}
+
+.obstacle-type-description {
+  font-size: 12px;
+  color: #7f8c8d;
+}
+
+/* Description Section */
+.description-group {
+  margin-top: 20px;
+}
+
+.description-group label {
+  display: block;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.description-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 100px;
+  transition: border-color 0.3s ease;
+}
+
+.description-textarea:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.character-count {
+  text-align: right;
+  font-size: 12px;
+  color: #7f8c8d;
+  margin-top: 5px;
+}
+
+/* Photo Upload Section */
+.photo-upload-section {
+  margin-top: 10px;
+}
+
+.photo-upload-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 30px;
+  border: 2px dashed #ddd;
+  border-radius: 8px;
+  background: #fafbfc;
+}
+
+.upload-option {
+  text-align: center;
+}
+
+.camera-btn, .gallery-btn {
+  padding: 15px 25px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  min-width: 150px;
+}
+
+.camera-btn {
+  background: #e74c3c;
+  color: white;
+}
+
+.camera-btn:hover {
+  background: #c0392b;
+  transform: translateY(-1px);
+}
+
+.gallery-btn {
+  background: #9b59b6;
+  color: white;
+}
+
+.gallery-btn:hover {
+  background: #8e44ad;
+  transform: translateY(-1px);
+}
+
+.upload-divider {
+  font-weight: 600;
+  color: #7f8c8d;
+}
+
+.image-preview-section {
+  text-align: center;
+}
+
+.image-preview {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 15px;
+}
+
+.remove-image-btn {
+  padding: 10px 20px;
+  background: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s ease;
+}
+
+.remove-image-btn:hover {
+  background: #c0392b;
+}
+
+/* Reporter Information */
+.reporter-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-group label {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 14px;
+}
+
+.reporter-input {
+  padding: 10px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.reporter-input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+/* Submit Section */
+.submit-section {
+  text-align: center;
+  margin-top: 30px;
+  padding: 20px;
+}
+
+.submit-btn {
+  padding: 15px 40px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 18px;
+  transition: all 0.3s ease;
+  min-width: 200px;
+}
+
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+}
+
+.submit-btn:disabled {
+  background: #bdc3c7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.submit-result {
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.submit-result.success {
+  background: #d5f4e6;
+  color: #27ae60;
+  border-left: 4px solid #27ae60;
+}
+
+.submit-result.error {
+  background: #fee;
+  color: #c0392b;
+  border-left: 4px solid #e74c3c;
+}
+
+.success-details {
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.success-details code {
+  background: rgba(0, 0, 0, 0.1);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: 'Courier New', monospace;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .obstacle-reporting {
+    margin: 10px;
+    padding: 15px;
+  }
+  
+  .obstacle-type-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .coordinate-inputs {
+    grid-template-columns: 1fr;
+  }
+  
+  .reporter-inputs {
+    grid-template-columns: 1fr;
+  }
+  
+  .photo-upload-options {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .location-name-form {
+    flex-direction: column;
+  }
+  
+  .camera-btn, .gallery-btn {
+    min-width: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .reporting-header h2 {
+    font-size: 24px;
+  }
+  
+  .form-section {
+    padding: 15px;
+  }
+  
+  .submit-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+  }
+}
+
+/* Loading States */
+.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Animation for success feedback */
+@keyframes successPulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.submit-result.success {
+  animation: successPulse 0.5s ease-out;
+}

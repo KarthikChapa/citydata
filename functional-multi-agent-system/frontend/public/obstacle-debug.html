@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Obstacle API Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #cce5ff; color: #004085; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        .status { margin: 10px 0; padding: 10px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h2>🚧 Obstacle API Debug Tool</h2>
+    
+    <div class="test-section">
+        <h3>Server Status Tests</h3>
+        <button onclick="testObstacleServer()">Test Obstacle Server (Port 8007)</button>
+        <button onclick="testMainServer()">Test Main Server (Port 8006)</button>
+        <div id="server-status"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Obstacle Data Tests</h3>
+        <button onclick="testGetObstacles()">Get Obstacles in Bengaluru Area</button>
+        <button onclick="testReportObstacle()">Test Report New Obstacle</button>
+        <div id="obstacle-status"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>API Response Details</h3>
+        <pre id="api-response">Click any test button above to see API responses...</pre>
+    </div>
+
+    <script>
+        function updateStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        function updateResponse(data) {
+            document.getElementById('api-response').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function testObstacleServer() {
+            updateStatus('server-status', '🔍 Testing obstacle server...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:8007/health');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateStatus('server-status', '✅ Obstacle server (8007) is running!', 'success');
+                    updateResponse(data);
+                } else {
+                    updateStatus('server-status', '❌ Obstacle server responded with error', 'error');
+                    updateResponse(data);
+                }
+            } catch (error) {
+                updateStatus('server-status', `❌ Cannot connect to obstacle server: ${error.message}`, 'error');
+                updateResponse({ error: error.message });
+            }
+        }
+
+        async function testMainServer() {
+            updateStatus('server-status', '🔍 Testing main server...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:8006/');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateStatus('server-status', '✅ Main server (8006) is running!', 'success');
+                    updateResponse(data);
+                } else {
+                    updateStatus('server-status', '❌ Main server responded with error', 'error');
+                    updateResponse(data);
+                }
+            } catch (error) {
+                updateStatus('server-status', `❌ Cannot connect to main server: ${error.message}`, 'error');
+                updateResponse({ error: error.message });
+            }
+        }
+
+        async function testGetObstacles() {
+            updateStatus('obstacle-status', '🔍 Fetching obstacles in Bengaluru area...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:8007/api/obstacles/area', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        north_lat: 13.1,
+                        south_lat: 12.8,
+                        east_lng: 77.8,
+                        west_lng: 77.4,
+                        include_resolved: true
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    const count = data.obstacles ? data.obstacles.length : 0;
+                    updateStatus('obstacle-status', `✅ Found ${count} obstacles in the area`, 'success');
+                    updateResponse(data);
+                } else {
+                    updateStatus('obstacle-status', `❌ Failed to get obstacles: ${data.message}`, 'error');
+                    updateResponse(data);
+                }
+            } catch (error) {
+                updateStatus('obstacle-status', `❌ Error fetching obstacles: ${error.message}`, 'error');
+                updateResponse({ error: error.message });
+            }
+        }
+
+        async function testReportObstacle() {
+            updateStatus('obstacle-status', '🔍 Testing obstacle reporting...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:8007/api/obstacles/report', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        latitude: 12.9716,
+                        longitude: 77.5946,
+                        obstacle_type: 'pothole',
+                        description: 'Test obstacle for debugging - small pothole',
+                        reporter_name: 'Debug Test',
+                        location_name: 'MG Road, Bengaluru'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    updateStatus('obstacle-status', `✅ Successfully reported test obstacle: ${data.data.obstacle_id}`, 'success');
+                    updateResponse(data);
+                } else {
+                    updateStatus('obstacle-status', `❌ Failed to report obstacle: ${data.message}`, 'error');
+                    updateResponse(data);
+                }
+            } catch (error) {
+                updateStatus('obstacle-status', `❌ Error reporting obstacle: ${error.message}`, 'error');
+                updateResponse({ error: error.message });
+            }
+        }
+
+        // Auto-test on page load
+        window.addEventListener('load', function() {
+            setTimeout(testObstacleServer, 500);
+        });
+    </script>
+</body>
+</html>
